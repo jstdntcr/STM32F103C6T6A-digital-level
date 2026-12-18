@@ -1,0 +1,13 @@
+# Артефакты сборки STM32CubeIDE
+/Debug/
+/Release/
+
+# Неиспользуемые файлы HAL, сгенерированные CubeMX
+/Drivers/STM32F1xx_HAL_Driver/
+/Core/Inc/stm32f1xx_hal_conf.h
+/Core/Src/stm32f1xx_hal_msp.c
+
+# Локальные настройки отладчика и среды разработки
+*.launch
+.settings/language.settings.xml
+.settings/com.st.stm32cube.ide.mcu.sfrview.prefs
