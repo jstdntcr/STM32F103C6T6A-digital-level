@@ -2,11 +2,11 @@
 #include "i2c1.h"
 #include "main.h"
 
-/* Общие регистры MPU-6050 и MPU-6500. */
+/* Registers shared by the MPU-6050 and MPU-6500. */
 #define REG_SAMPLE_RATE  0x19u
 #define REG_CONFIG       0x1Au
 #define REG_ACCEL_CONFIG 0x1Cu
-#define REG_ACCEL_CONFIG2 0x1Du  /* Только MPU-6500. */
+#define REG_ACCEL_CONFIG2 0x1Du  /* MPU-6500 only. */
 #define REG_ACCEL_XOUT_H 0x3Bu
 #define REG_PWR_MGMT_1   0x6Bu
 #define REG_PWR_MGMT_2   0x6Cu
@@ -33,7 +33,7 @@ bool mpu6050_init(void)
         return false;
     }
 
-    /* SLEEP = 0, источник тактирования PLL от гироскопа X. */
+    /* SLEEP = 0, clock source is the X-axis gyroscope PLL. */
     if (!write_register(REG_PWR_MGMT_1, 0x01u) ||
         !write_register(REG_PWR_MGMT_2, 0x00u))
     {
@@ -41,8 +41,8 @@ bool mpu6050_init(void)
     }
     delay_ms(100u);
 
-    /* Частота измерений 100 Гц, диапазон акселерометра ±2g.
-       В MPU-6050 REG_CONFIG также задаёт фильтр акселерометра 44 Гц. */
+    /* Sample rate 100 Hz, accelerometer range ±2g.
+       On the MPU-6050, REG_CONFIG also sets the accelerometer filter to 44 Hz. */
     if (!write_register(REG_CONFIG, 0x03u) ||
         !write_register(REG_SAMPLE_RATE, 9u) ||
         !write_register(REG_ACCEL_CONFIG, 0x00u))
@@ -50,7 +50,7 @@ bool mpu6050_init(void)
         return false;
     }
 
-    /* В MPU-6500 фильтр акселерометра задаётся отдельным регистром (41 Гц). */
+    /* On the MPU-6500, a separate register sets the accelerometer filter (41 Hz). */
     if (id == MPU6500_ID)
     {
         return write_register(REG_ACCEL_CONFIG2, 0x03u);
@@ -66,7 +66,7 @@ bool mpu6050_read_acceleration(Acceleration *accel)
         return false;
     }
 
-    /* Каждая ось — знаковое 16-битное число: старший байт, затем младший. */
+    /* Each axis is a signed 16-bit value, most significant byte first. */
     accel->x = (int16_t)(((uint16_t)data[0] << 8u) | data[1]);
     accel->y = (int16_t)(((uint16_t)data[2] << 8u) | data[3]);
     accel->z = (int16_t)(((uint16_t)data[4] << 8u) | data[5]);

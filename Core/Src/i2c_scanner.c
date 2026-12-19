@@ -52,7 +52,7 @@ void i2c_scanner_poll(void)
     }
     else if (status != I2C_PROBE_NACK)
     {
-        /* При ошибке останавливаем сканирование и освобождаем I2C. */
+        /* On error, stop scanning and release I2C. */
         i2c1_reset();
         i2c_scan_result.state = I2C_SCAN_BUS_ERROR;
         return;

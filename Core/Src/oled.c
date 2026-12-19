@@ -7,12 +7,12 @@
 #define OLED_CONTROL_COMMAND 0x00u
 #define OLED_CONTROL_DATA    0x40u
 
-/* В SSD1306 каждый байт памяти представляет вертикальный столбец из 8 пикселей.
-   Первый байт буфера — служебный байт I2C, остальные 1024 — изображение. */
+/* Each byte of SSD1306 display memory represents a vertical column of 8 pixels.
+   The first buffer byte is the I2C control byte; the remaining 1024 hold the image. */
 static uint8_t frame[1u + OLED_DATA_SIZE];
 
-/* Компактный шрифт 5x7, только символы, используемые на экране уровня.
-   Каждый элемент — 5 вертикальных столбцов, младший бит является верхним. */
+/* Compact 5x7 font containing only the characters used on the level display.
+   Each glyph has 5 vertical columns, with the least significant bit at the top. */
 static const struct
 {
     char character;
@@ -51,23 +51,23 @@ static const struct
 
 bool oled_init(void)
 {
-    /* Команды контроллера SSD1306 для экрана 128x64 с внутренней помпой. */
+    /* SSD1306 controller commands for a 128x64 display with an internal charge pump. */
     const uint8_t commands[] = {
         OLED_CONTROL_COMMAND,
-        0xAE,            /* Выключить дисплей на время настройки. */
-        0xD5, 0x80,      /* Частота обновления. */
-        0xA8, 0x3F,      /* 64 строки. */
-        0xD3, 0x00,      /* Смещение изображения = 0. */
-        0x40,            /* Начальная строка = 0. */
-        0x8D, 0x14,      /* Включить внутреннюю помпу напряжения. */
-        0x20, 0x00,      /* Горизонтальная адресация памяти. */
-        0xA1, 0xC8,      /* Ориентация экрана. */
-        0xDA, 0x12,      /* Конфигурация COM для 128x64. */
-        0x81, 0x7F,      /* Контраст. */
-        0xD9, 0xF1,      /* Предзаряд. */
-        0xDB, 0x40,      /* Уровень VCOMH. */
-        0xA4, 0xA6,      /* Показывать память, нормальные цвета. */
-        0x2E             /* Отключить прокрутку. */
+        0xAE,            /* Turn off the display during configuration. */
+        0xD5, 0x80,      /* Refresh rate. */
+        0xA8, 0x3F,      /* 64 rows. */
+        0xD3, 0x00,      /* Display offset = 0. */
+        0x40,            /* Display start line = 0. */
+        0x8D, 0x14,      /* Enable the internal charge pump. */
+        0x20, 0x00,      /* Horizontal memory addressing. */
+        0xA1, 0xC8,      /* Display orientation. */
+        0xDA, 0x12,      /* COM configuration for 128x64. */
+        0x81, 0x7F,      /* Contrast. */
+        0xD9, 0xF1,      /* Pre-charge period. */
+        0xDB, 0x40,      /* VCOMH level. */
+        0xA4, 0xA6,      /* Display RAM contents, normal colors. */
+        0x2E             /* Disable scrolling. */
     };
     if (!i2c1_write(OLED_ADDRESS, commands, sizeof(commands)))
     {
@@ -123,7 +123,7 @@ void oled_draw_text(uint16_t x, uint16_t y, const char *text, uint8_t scale)
             {
                 if ((glyph[column] & (1u << row)) != 0u)
                 {
-                    /* Увеличиваем каждый пиксель до квадрата scale x scale. */
+                    /* Scale each pixel to a scale x scale square. */
                     for (uint8_t dy = 0u; dy < scale; ++dy)
                     {
                         for (uint8_t dx = 0u; dx < scale; ++dx)
@@ -140,7 +140,7 @@ void oled_draw_text(uint16_t x, uint16_t y, const char *text, uint8_t scale)
 
 bool oled_update(void)
 {
-    /* Устанавливаем область записи, затем передаём весь буфер. */
+    /* Set the write area, then transmit the entire buffer. */
     const uint8_t window[] = {
         OLED_CONTROL_COMMAND, 0x21, 0u, OLED_WIDTH - 1u, 0x22, 0u, OLED_PAGES - 1u
     };

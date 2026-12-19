@@ -20,7 +20,7 @@
 #include "main.h"
 #include "stm32f1xx_it.h"
 
-/* При аппаратной ошибке останавливаемся здесь для анализа в отладчике. */
+/* On a hardware fault, stop here for debugger inspection. */
 void NMI_Handler(void)
 {
     while (1) {}
@@ -50,7 +50,7 @@ void SVC_Handler(void) {}
 void DebugMon_Handler(void) {}
 void PendSV_Handler(void) {}
 
-/* Аппаратура вызывает эту функцию каждую миллисекунду. */
+/* Hardware calls this function every millisecond. */
 void SysTick_Handler(void)
 {
     ++milliseconds;

@@ -1,44 +1,44 @@
-# Цифровой уровень на STM32F103C6T6A
+# Digital level on STM32F103C6T6A
 
-Цифровой уровень с OLED 0,96″ и датчиком MPU-6050 / MPU-6500. Прошивка работает с регистрами STM32 через CMSIS. Измеряет наклон по двум осям и выводит его в градусах на дисплей. При отклонении обеих осей не более 1° появляется надпись `LEVEL`.
+A digital level with a 0.96-inch OLED display and an MPU-6050 / MPU-6500 sensor. The firmware accesses STM32 registers through CMSIS. It measures tilt along two axes and displays the angles in degrees. When the tilt on both axes is at most 1°, the display shows `LEVEL`.
 
-## Демонстрация
+## Demonstration
 
-![Наклон собранного цифрового уровня с изменением показаний OLED](docs/tilt-demo.gif)
+![Tilting the assembled digital level as the OLED readings change](docs/tilt-demo.gif)
 
-Модель макетной сборки наклоняется вокруг осей X и Y. На дисплее и его крупном плане синхронно отображаются углы, вычисленные той же прошивкой.
+The simulated breadboard assembly tilts around the X and Y axes. The display and its close-up show the angles computed by the same firmware in sync.
 
-## Компоненты
+## Components
 
-- STM32F103C6T6A (Blue Pill), 32 КБ Flash, 10 КБ RAM.
-- OLED SSD1306 128 × 64, I²C, адрес `0x3C`.
-- MPU-6050 / MPU-6500, I²C, адрес `0x68`. Код определяет тип микросхемы по регистру `WHO_AM_I`.
-- Макетная плата на 30 рядов, провода Dupont и ST-LINK для прошивки.
+- STM32F103C6T6A (Blue Pill), 32 KB Flash, 10 KB RAM.
+- SSD1306 OLED, 128 × 64, I²C, address `0x3C`.
+- MPU-6050 / MPU-6500, I²C, address `0x68`. The code identifies the chip using the `WHO_AM_I` register.
+- 30-row breadboard, Dupont jumper wires and an ST-LINK programmer.
 
-## Подключение
+## Wiring
 
-![Схема подключения STM32, OLED и MPU](docs/wiring.svg)
+![Wiring diagram for the STM32, OLED and MPU](docs/wiring.svg)
 
-STM32 устанавливается поперёк центрального разделителя в колонки `d` и `h`, в ряды 1–20, разъёмом USB к первому ряду. MPU устанавливается в колонку `j`, ряды 23–30, контактом VCC к ряду 23. Питание подаётся от выхода 3,3 В STM32. Боковые шины питания не используются.
+Place the STM32 across the center gap in columns `d` and `h`, rows 1–20, with the USB connector facing the first row. Place the MPU in column `j`, rows 23–30, with VCC at row 23. Power comes from the STM32 3.3 V output. The breadboard power rails are unused.
 
-## Прошивка
+## Flashing the firmware
 
-1. Открыть проект в STM32CubeIDE.
-2. Подключить ST-LINK по SWD (SWDIO, SWCLK, GND и питание платы согласно используемому программатору).
-3. Собрать проект и запустить отладку (F11), затем продолжить выполнение (F8).
-4. Убедиться, что `i2c_scan_result.found_count == 2`, `level_result.state == LEVEL_RUNNING` и `level_result.sample_count` увеличивается.
+1. Open the project in STM32CubeIDE.
+2. Connect ST-LINK via SWD (SWDIO, SWCLK, GND and board power according to the programmer in use).
+3. Build the project and start debugging (F11), then resume execution (F8).
+4. Verify that `i2c_scan_result.found_count == 2`, `level_result.state == LEVEL_RUNNING` and `level_result.sample_count` is increasing.
 
-В `level_result` также доступны сырые показания акселерометра и углы `angle_x`, `angle_y`. Для проверки наклона можно медленно наклонять датчик при включённой плате. Углы рассчитываются по вектору ускорения, поэтому наилучшие показания получаются в неподвижном состоянии.
+The `level_result` structure also exposes raw accelerometer readings and the `angle_x` and `angle_y` values. To check tilt measurements, slowly tilt the sensor while the board is powered. The angles are calculated from the acceleration vector, so readings are most accurate when the sensor is stationary.
 
-## Структура кода
+## Code structure
 
-| Файл | Назначение |
+| File | Purpose |
 | --- | --- |
-| `Core/Src/main.c` | Системное тактирование 8 МГц, SysTick и цикл программы |
-| `Core/Src/i2c1.c` | Инициализация GPIO и I²C, восстановление шины, чтение и запись регистров |
-| `Core/Src/i2c_scanner.c` | Поиск устройств на шине I²C |
-| `Core/Src/mpu6050.c` | Настройка MPU-6050 / MPU-6500 и чтение акселерометра |
-| `Core/Src/oled.c` | Инициализация SSD1306, шрифт и буфер изображения |
-| `Core/Src/digital_level.c` | Расчёт углов и вывод показаний |
+| `Core/Src/main.c` | 8 MHz system clock, SysTick and main loop |
+| `Core/Src/i2c1.c` | GPIO and I²C initialization, bus recovery, register reads and writes |
+| `Core/Src/i2c_scanner.c` | I²C bus device discovery |
+| `Core/Src/mpu6050.c` | MPU-6050 / MPU-6500 configuration and accelerometer reads |
+| `Core/Src/oled.c` | SSD1306 initialization, font and framebuffer |
+| `Core/Src/digital_level.c` | Angle calculation and display output |
 
-I²C работает на частоте 80 кГц с учётом ограничения повторного START из документации STM32F103 (ES0348, раздел 2.8.5). Поддержка HAL отключена в настройках сборки STM32CubeIDE. Файл `.ioc` содержит исходную конфигурацию выводов; повторная генерация кода в CubeMX может перезаписать ручную инициализацию регистров.
+I²C operates at 80 kHz to account for the repeated START limitation documented for the STM32F103 (ES0348, section 2.8.5). HAL support is disabled in the STM32CubeIDE build settings. The `.ioc` file contains the original pin configuration. Regenerating code in CubeMX may overwrite the manual register initialization.

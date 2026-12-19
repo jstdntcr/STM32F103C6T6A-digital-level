@@ -26,7 +26,7 @@ typedef struct
     uint8_t found_addresses[I2C_SCAN_ADDRESS_COUNT];
 } I2cScanResult;
 
-/* Результат для отладчика: первые found_count элементов содержат адреса. */
+/* Debugger result: the first found_count entries contain device addresses. */
 extern volatile I2cScanResult i2c_scan_result;
 
 void i2c_scanner_start(void);

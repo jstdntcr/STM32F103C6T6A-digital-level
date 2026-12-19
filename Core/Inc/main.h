@@ -5,7 +5,7 @@
 
 #define CPU_CLOCK_HZ 8000000u
 
-/* Счётчик миллисекунд, который увеличивается в SysTick_Handler. */
+/* Millisecond counter incremented by SysTick_Handler. */
 extern volatile uint32_t milliseconds;
 
 void delay_ms(uint32_t duration);

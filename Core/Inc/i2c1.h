@@ -26,22 +26,22 @@ typedef enum
     I2C_PROBE_BUS_ERROR
 } I2cProbeStatus;
 
-/* Настройка PB6/PB7 и I2C1 на 80 кГц. */
+/* Configure PB6/PB7 and I2C1 at 80 kHz. */
 I2cInitStatus i2c1_init(void);
 
-/* Сброс периферии после ошибки и повторная настройка её регистров. */
+/* Reset the peripheral after an error and reconfigure its registers. */
 void i2c1_reset(void);
 
-/* Проверка адреса. last_sr1 указывает на переменную для диагностики. */
+/* Probe an address. last_sr1 points to a diagnostic variable. */
 I2cProbeStatus i2c1_probe(uint8_t address, volatile uint32_t *last_sr1);
 
-/* Передача последовательности байтов устройству с 7-битным адресом. */
+/* Transmit a byte sequence to a device with a 7-bit address. */
 bool i2c1_write(uint8_t address, const uint8_t *data, size_t length);
 
-/* Запись адреса регистра, повторный START и чтение данных. */
+/* Write the register address, issue a repeated START and read the data. */
 bool i2c1_read_registers(uint8_t address, uint8_t reg, uint8_t *data, size_t length);
 
-/* Последний SR1 при ошибке передачи (для отладчика). */
+/* Last SR1 value on a transfer error (for debugging). */
 extern volatile uint32_t i2c_transfer_error_sr1;
 
 #endif

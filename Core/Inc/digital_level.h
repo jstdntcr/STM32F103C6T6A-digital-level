@@ -22,7 +22,7 @@ typedef struct
 
 extern volatile LevelResult level_result;
 
-/* Работа уровня до ошибки связи. При ошибке main перезапускает шину. */
+/* Run the level until a communication error. On error, main restarts the bus. */
 void digital_level_run(void);
 
 #endif

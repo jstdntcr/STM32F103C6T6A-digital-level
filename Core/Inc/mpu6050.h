@@ -13,7 +13,7 @@ typedef struct
     int16_t z;
 } Acceleration;
 
-/* Поддерживаются MPU-6050 и MPU-6500 с I2C-адресом 0x68. */
+/* Supports MPU-6050 and MPU-6500 at I2C address 0x68. */
 bool mpu6050_init(void);
 bool mpu6050_read_acceleration(Acceleration *accel);
 

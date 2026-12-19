@@ -9,7 +9,7 @@
 
 volatile LevelResult level_result;
 
-/* Преобразуем угол в строку X +012.3 без printf с плавающей точкой. */
+/* Format the angle as X +012.3 without floating-point printf. */
 static void format_angle(char axis, float angle, char text[9])
 {
     const unsigned int tenths = (unsigned int)(fabsf(angle) * 10.0f + 0.5f);
@@ -80,8 +80,8 @@ void digital_level_run(void)
         }
         level_result.acceleration = accel;
 
-        /* При неподвижном датчике акселерометр измеряет проекцию силы тяжести.
-           atan2 даёт угол в радианах; переводим его в градусы. */
+        /* When stationary, the accelerometer measures the projection of gravity.
+           atan2 returns the angle in radians; convert it to degrees. */
         const float x = accel.x;
         const float y = accel.y;
         const float z = accel.z;
